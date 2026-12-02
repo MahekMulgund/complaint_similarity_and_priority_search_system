@@ -1,10 +1,25 @@
-\# Issue and fix log: Ayeesha
+# Issue and Fix Log: Ayeesha N
 
+**USN:** `01FE24ICA024`
+**Role:** Member 1 â€” Module 1 (User & Complaint Management) & Module 2 (Admin & Complaint Management)
+**Branch:** `feature/member1-web-management`
 
+---
 
-| Date | Engine | Issue or error message | How I fixed it |
-
+| Date | Engine / Module | Issue or Task Description | How I Fixed / Implemented It |
 |---|---|---|---|
+| 13-11-2026 | Setup | Git was not recognized in terminal | Installed Git for Windows and reopened Command Prompt. |
+| 20-11-2026 | Common Foundation | Database initialization raised `NameError: name 'Department' is not defined` | Moved model imports to module top-level in `app/__init__.py` to ensure all 7 models register in SQLAlchemy metadata and are globally accessible to `seed_initial_data()`. |
+| 20-11-2026 | UI / Presentation | Public homepage displayed internal team assignment cards and Git branch names | Redesigned `app/templates/index.html` to remove internal cards and replace them with a professional Hero section, 4 Key System Capability cards, and institutional workflow overview. |
+| 23-11-2026 | Module 1 (Stage 1) | User Authentication & Accounts (Registration, Login, Logout) | Implemented `POST /auth/register` with Werkzeug hashing, uniqueness validation, and strict `user` role assignment. Implemented `POST /auth/login` with Flask-Login session creation and role-based redirects. Built `auth/login.html` and `auth/register.html`. Verified with 9 automated tests in `tests/test_module1_auth.py`. |
+| 23-11-2026 | Module 1 (Stage 1) | Role-based redirection in `auth_routes.py` for authenticated users | Corrected `current_user.is_authenticated` block in both `register()` and `login()` to redirect `admin` $\rightarrow$ `admin.dashboard`, `staff` $\rightarrow$ `admin.complaint_list`, and `user` $\rightarrow$ `user.dashboard`. |
+| 24-11-2026 | Module 1 (Stage 2) | Complaint Submission & Pipeline Trigger | Implemented `POST /user/submit` with server-side validation (title, description, category, location, severity, affected users), ownership association (`current_user.user_id`), database persistence in MySQL, and invocation of `process_complaint_pipeline()`. Built `app/templates/user/submit.html` with responsive category dropdown and severity guidance. Added 7 automated tests in `tests/test_module1_complaint_submission.py`. |
+| 28-11-2026 | Module 1 (Stage 3) | User Dashboard, Complaint Details & Tracking Timeline | Implemented user dashboard (`/user/dashboard`) showing KPI summary metrics, newest-first submitted complaints, and empty state. Implemented complaint details (`/user/complaint/<id>`) displaying full issue description, location, severity, affected users, and intelligence metrics with strict 403 ownership checks. Implemented tracking timeline (`/user/track/<id>`) with chronological status transition audit log from `complaint_history`. Created `user/dashboard.html`, `user/complaint_detail.html`, and `user/track.html`. Verified with 10 automated unit tests (`tests/test_module1_dashboard.py`) with 100% pass across 31 total project tests. |
+| 28-11-2026 | Module 2 (Stage 4) | Admin Dashboard & Complaint Management | Implemented admin & staff dashboard (`/admin/dashboard`) with KPI metrics, Chart.js priority & resolution distributions, and urgent priority queue. Implemented multi-attribute search, filter, and sorting complaint list (`/admin/complaints`). Implemented complaint inspection (`/admin/complaint/<id>`) displaying full content, author info, and intelligence scores. Implemented secure resolution status update (`POST /admin/complaint/<id>/status`) with atomic transaction, remarks validation, duplicate-update avoidance, and `ComplaintHistory` audit logging. Enforced strict staff department-level data isolation across all endpoints. Created `admin/dashboard.html`, `admin/complaints.html`, `admin/complaint_detail.html`. Added 14 unit tests in `tests/test_module2_admin.py` with 100% pass across 45 total project tests. |
 
-| 13-11-2026 | Setup | git was not recognized | Installed Git for Windows and reopened Command Prompt |
-
+| 02-12-2026 | Module 1 & Module 2 (Regression Testing) | Executed the complete automated regression suite after implementation and template fixes. | Verified 48 automated tests passed with 0 failures: Module 1 Authentication (9), Complaint Submission (7), Dashboard (10), Module 2 Admin (17), and Shared Priority Rules (5). Execution time: 17.538 seconds. |
+| 02-12-2026 | Module 1 (Manual Integration Testing) | Verified user dashboard, complaint details, and processing timeline using complaint #615. | Confirmed complaint information, queue status Processed, resolution status Closed, priority Medium (51.00), department, chronological history, final Resolved to Closed transition, actor, and remarks displayed correctly. |
+| 02-12-2026 | Module 1 (Bug Fix) | User tracking page incorrectly displayed Open for complaints with Closed resolution status. | Identified the missing Closed condition in `app/templates/user/track.html`, added an explicit Closed status branch, and manually verified the corrected display after refreshing the page. |
+| 02-12-2026 | Module 2 (Manual Integration Testing) | Verified admin dashboard statistics and complaint listing after complaint closure. | Confirmed dashboard counts: Total Issues 1, Open 0, In Progress 0, Resolved 1. Manage Complaints displayed complaint #615 with Closed status and Medium priority. |
+| 02-12-2026 | Git / Project Review | Reviewed local changes on `feature/member1-web-management`. | Confirmed the branch is up to date with its remote. Reviewed the tracked change summary. Changes remain unstaged and uncommitted pending final review. |
+| 02-12-2026 | Technical Notes | Automated tests displayed SQLAlchemy deprecation warnings. | Recorded `datetime.utcnow()` and legacy `Query.get()` warnings for future technical cleanup. No test failures were caused by these warnings. |

@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}Submit Complaint - Complaint System{% endblock %}
+
+{% block content %}
+<div class="row g-4 py-3">
+    <!-- Main Form Column -->
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 p-4 p-md-5 bg-white">
+            <div class="d-flex align-items-center mb-4">
+                <div class="bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center rounded-circle p-3 me-3">
+                    <i class="bi bi-pencil-square fs-3"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold text-dark mb-1">Lodge a Campus Complaint</h3>
+                    <p class="text-muted small mb-0">Provide detailed information to facilitate automated similarity matching and priority evaluation.</p>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('user.submit_complaint') }}">
+                <!-- Complaint Title -->
+                <div class="mb-3">
+                    <label for="title" class="form-label fw-semibold small">
+                        Complaint Title <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" class="form-control" id="title" name="title" 
+                           value="{{ form_data.get('title', '') if form_data else '' }}" 
+                           placeholder="e.g., Water leakage in hostel block A bathroom" 
+                           minlength="5" maxlength="150" required autofocus>
+                    <div class="form-text small">Provide a concise, specific summary of the problem (5 to 150 characters).</div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <!-- Category Dropdown -->
+                    <div class="col-md-6">
+                        <label for="category_id" class="form-label fw-semibold small">
+                            Category / Domain <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select" id="category_id" name="category_id" required>
+                            <option value="" disabled {% if not form_data or not form_data.get('category_id') %}selected{% endif %}>
+                                -- Select Category --
+                            </option>
+                            {% for cat in categories %}
+                                <option value="{{ cat.category_id }}" 
+                                    {% if form_data and form_data.get('category_id')|string == cat.category_id|string %}selected{% endif %}>
+                                    {{ cat.category_name }} ({{ cat.department.department_name }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text small">Routes to the responsible campus department.</div>
+                    </div>
+
+                    <!-- Location Input -->
+                    <div class="col-md-6">
+                        <label for="location" class="form-label fw-semibold small">
+                            Specific Location <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="location" name="location" 
+                               value="{{ form_data.get('location', '') if form_data else '' }}" 
+                               placeholder="e.g., Hostel Block A, 2nd Floor, Washroom 204" 
+                               minlength="3" maxlength="100" required>
+                        <div class="form-text small">Include building, floor, and room number.</div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <!-- Severity Rating -->
+                    <div class="col-md-6">
+                        <label for="severity" class="form-label fw-semibold small">
+                            Severity Level <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select" id="severity" name="severity" required>
+                            <option value="" disabled {% if not form_data or not form_data.get('severity') %}selected{% endif %}>
+                                -- Select Severity (1 to 5) --
+                            </option>
+                            <option value="1" {% if form_data and form_data.get('severity')|string == '1' %}selected{% endif %}>
+                                1 - Low (Minor inconvenience, cosmetic issue)
+                            </option>
+                            <option value="2" {% if form_data and form_data.get('severity')|string == '2' %}selected{% endif %}>
+                                2 - Moderate (Non-urgent maintenance task)
+                            </option>
+                            <option value="3" {% if form_data and form_data.get('severity')|string == '3' %}selected{% endif %}>
+                                3 - Medium (Affects routine student/staff activities)
+                            </option>
+                            <option value="4" {% if form_data and form_data.get('severity')|string == '4' %}selected{% endif %}>
+                                4 - High (Significant disruption, urgent attention)
+                            </option>
+                            <option value="5" {% if form_data and form_data.get('severity')|string == '5' %}selected{% endif %}>
+                                5 - Critical (Emergency, safety or health hazard)
+                            </option>
+                        </select>
+                        <div class="form-text small">Evaluates the inherent criticality of the issue.</div>
+                    </div>
+
+                    <!-- Affected Users Count -->
+                    <div class="col-md-6">
+                        <label for="affected_users" class="form-label fw-semibold small">
+                            Estimated Affected Users <span class="text-danger">*</span>
+                        </label>
+                        <input type="number" class="form-control" id="affected_users" name="affected_users" 
+                               value="{{ form_data.get('affected_users', '1') if form_data else '1' }}" 
+                               min="1" max="1000" required>
+                        <div class="form-text small">Approximate number of students/staff impacted.</div>
+                    </div>
+                </div>
+
+                <!-- Complaint Description -->
+                <div class="mb-4">
+                    <label for="description" class="form-label fw-semibold small">
+                        Detailed Description <span class="text-danger">*</span>
+                    </label>
+                    <textarea class="form-control" id="description" name="description" rows="5" 
+                              placeholder="Describe the issue clearly. State what occurred, when it started, and any symptoms or specific equipment affected..." 
+                              minlength="10" required>{{ form_data.get('description', '') if form_data else '' }}</textarea>
+                    <div class="form-text small">This text is preprocessed and vectorized using TF-IDF to detect similar or recurring issues.</div>
+                </div>
+
+                <div class="d-flex align-items-center justify-content-between pt-2">
+                    <button type="submit" class="btn btn-primary px-4 py-2 shadow-sm fw-semibold">
+                        <i class="bi bi-send me-2"></i> Submit Complaint
+                    </button>
+                    <button type="reset" class="btn btn-outline-secondary px-3 py-2">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Form
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Side Information Column -->
+    <div class="col-lg-4">
+        <!-- Guidelines Card -->
+        <div class="card shadow-sm border-0 p-4 bg-white mb-4">
+            <h5 class="fw-bold text-dark mb-3">
+                <i class="bi bi-lightbulb text-warning me-2"></i>Submission Tips
+            </h5>
+            <ul class="list-unstyled small text-muted mb-0">
+                <li class="mb-3 d-flex">
+                    <i class="bi bi-check-circle-fill text-success me-2 mt-1"></i>
+                    <div>
+                        <strong>Exact Location:</strong> Specifying block, wing, and room ensures technicians can locate the issue immediately.
+                    </div>
+                </li>
+                <li class="mb-3 d-flex">
+                    <i class="bi bi-check-circle-fill text-success me-2 mt-1"></i>
+                    <div>
+                        <strong>Accurate Severity:</strong> Select severity objectively. Life safety or water flooding takes precedence over minor cosmetic issues.
+                    </div>
+                </li>
+                <li class="d-flex">
+                    <i class="bi bi-check-circle-fill text-success me-2 mt-1"></i>
+                    <div>
+                        <strong>Detailed Wording:</strong> The NLP engine clusters duplicate reports from different users to prioritize high-volume issues.
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Processing Transparency Card -->
+        <div class="card shadow-sm border-0 p-4 bg-white">
+            <h5 class="fw-bold text-dark mb-3">
+                <i class="bi bi-gear-wide-connected text-primary me-2"></i>Automated Workflow
+            </h5>
+            <p class="small text-muted mb-3">
+                Once submitted, your complaint is placed into the system's <strong>FIFO queue</strong> and undergoes automated multi-stage processing:
+            </p>
+            <div class="d-flex align-items-start mb-2 small text-muted">
+                <span class="badge bg-primary me-2">1</span>
+                <span><strong>Arrival Enqueue:</strong> Tagged with exact submission timestamp.</span>
+            </div>
+            <div class="d-flex align-items-start mb-2 small text-muted">
+                <span class="badge bg-info text-dark me-2">2</span>
+                <span><strong>NLP Preprocessing:</strong> Tokenization, stop-word removal, and TF-IDF vectorization.</span>
+            </div>
+            <div class="d-flex align-items-start mb-2 small text-muted">
+                <span class="badge bg-warning text-dark me-2">3</span>
+                <span><strong>Priority Scoring:</strong> Combined score across count, severity, affected users, and recency.</span>
+            </div>
+            <div class="d-flex align-items-start small text-muted">
+                <span class="badge bg-success me-2">4</span>
+                <span><strong>Department Routing:</strong> Directed to authorized department personnel for resolution.</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

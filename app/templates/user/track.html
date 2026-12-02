@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Track Complaint #{{ complaint.complaint_id }} - Complaint System{% endblock %}
+
+{% block content %}
+<div class="py-3">
+    <!-- Breadcrumb / Back Link -->
+    <div class="mb-3">
+        <a href="{{ url_for('user.complaint_detail', complaint_id=complaint.complaint_id) }}" class="text-decoration-none text-muted small me-3">
+            <i class="bi bi-arrow-left me-1"></i> Back to Complaint Details
+        </a>
+        <a href="{{ url_for('user.dashboard') }}" class="text-decoration-none text-muted small">
+            <i class="bi bi-speedometer2 me-1"></i> Dashboard
+        </a>
+    </div>
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="badge bg-primary fs-6">#{{ complaint.complaint_id }}</span>
+                <span class="badge bg-light text-dark border">{{ complaint.category.category_name }}</span>
+            </div>
+            <h2 class="fw-bold text-dark mb-1">Processing Timeline &amp; Status History</h2>
+            <p class="text-muted small mb-0">{{ complaint.title }} &bull; {{ complaint.location }}</p>
+        </div>
+        <div>
+            <a href="{{ url_for('user.complaint_detail', complaint_id=complaint.complaint_id) }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-file-text me-1"></i> View Full Details
+            </a>
+        </div>
+    </div>
+
+    <!-- Current Status Summary Card -->
+    <div class="card shadow-sm border-0 p-4 bg-white mb-4">
+        <div class="row g-3 text-center text-md-start">
+            <div class="col-md-3 border-end">
+                <label class="text-muted small text-uppercase fw-semibold d-block">Queue Status</label>
+                <span class="fs-6 fw-bold text-dark">
+                    {% if complaint.queue_status == 'Processed' %}
+                        <span class="text-success"><i class="bi bi-check-circle-fill me-1"></i> Processed</span>
+                    {% elif complaint.queue_status == 'Processing' %}
+                        <span class="text-info"><i class="bi bi-hourglass-split me-1"></i> Processing</span>
+                    {% elif complaint.queue_status == 'Queued' %}
+                        <span class="text-secondary"><i class="bi bi-clock me-1"></i> Queued</span>
+                    {% else %}
+                        {{ complaint.queue_status }}
+                    {% endif %}
+                </span>
+            </div>
+            <div class="col-md-3 border-end">
+                <label class="text-muted small text-uppercase fw-semibold d-block">Resolution Status</label>
+                <span class="fs-6 fw-bold text-dark">
+                    {% if complaint.resolution_status == 'Resolved' %}
+                        <span class="text-success"><i class="bi bi-check2-all me-1"></i> Resolved</span>
+                    {% elif complaint.resolution_status == 'In Progress' %}
+                        <span class="text-info"><i class="bi bi-tools me-1"></i> In Progress</span>
+                    {% elif complaint.resolution_status == 'Assigned' %}
+                        <span class="text-primary"><i class="bi bi-person-check me-1"></i> Assigned</span>
+                    {% elif complaint.resolution_status == 'Closed' %}
+                        <span class="text-secondary"><i class="bi bi-lock-fill me-1"></i> Closed</span>
+                    {% else %}
+                        <span class="text-warning"><i class="bi bi-exclamation-circle me-1"></i> Open</span>
+                    {% endif %}
+                </span>
+            </div>
+            <div class="col-md-3 border-end">
+                <label class="text-muted small text-uppercase fw-semibold d-block">Assigned Department</label>
+                <span class="fs-6 fw-bold text-dark">{{ complaint.category.department.department_name }}</span>
+            </div>
+            <div class="col-md-3">
+                <label class="text-muted small text-uppercase fw-semibold d-block">Priority Urgency</label>
+                <span class="fs-6 fw-bold">
+                    {% if complaint.priority_level == 'Critical' %}
+                        <span class="text-danger"><i class="bi bi-exclamation-triangle-fill me-1"></i> Critical ({{ complaint.priority_score }})</span>
+                    {% elif complaint.priority_level == 'High' %}
+                        <span class="text-warning"><i class="bi bi-arrow-up-circle-fill me-1"></i> High ({{ complaint.priority_score }})</span>
+                    {% elif complaint.priority_level == 'Medium' %}
+                        <span class="text-info">Medium ({{ complaint.priority_score }})</span>
+                    {% elif complaint.priority_level == 'Low' %}
+                        <span class="text-secondary">Low ({{ complaint.priority_score }})</span>
+                    {% else %}
+                        <span class="text-muted">Pending</span>
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chronological Lifecycle Audit History -->
+    <div class="card shadow-sm border-0 bg-white">
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold text-dark mb-0">
+                <i class="bi bi-clock-history text-primary me-2"></i>Status Change History Log
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            {% if history %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light small text-uppercase text-muted">
+                            <tr>
+                                <th class="ps-4">Timestamp</th>
+                                <th>Lifecycle Type</th>
+                                <th>State Transition</th>
+                                <th>Updated By</th>
+                                <th class="pe-4">Remarks / Resolution Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for h in history %}
+                                <tr>
+                                    <td class="ps-4 text-nowrap small text-muted">
+                                        <i class="bi bi-calendar3 me-1"></i>
+                                        {{ h.changed_at.strftime('%d %b %Y, %I:%M %p') }}
+                                    </td>
+                                    <td>
+                                        {% if h.status_type == 'queue_status' %}
+                                            <span class="badge bg-light text-primary border">Queue Lifecycle</span>
+                                        {% else %}
+                                            <span class="badge bg-light text-success border">Resolution Lifecycle</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">{{ h.old_value }}</span>
+                                        <i class="bi bi-arrow-right mx-1 text-muted"></i>
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ h.new_value }}</span>
+                                    </td>
+                                    <td class="small">
+                                        {% if h.actor %}
+                                            <i class="bi bi-person me-1 text-muted"></i>{{ h.actor.full_name }} ({{ h.actor.role }})
+                                        {% else %}
+                                            <i class="bi bi-cpu me-1 text-muted"></i><span class="text-muted">Automated Pipeline Service</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="pe-4 small text-secondary">
+                                        {{ h.remarks }}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <!-- Empty State Message when no history exists -->
+                <div class="text-center py-5 px-3">
+                    <div class="bg-light d-inline-flex align-items-center justify-content-center rounded-circle p-4 mb-3 text-muted">
+                        <i class="bi bi-hourglass fs-1"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark mb-2">No status history records found</h5>
+                    <p class="text-muted small mx-auto mb-3" style="max-width: 480px;">
+                        This complaint is newly lodged and currently waiting in the processing pipeline. Detailed transition logs and departmental remarks will appear here as work progresses.
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

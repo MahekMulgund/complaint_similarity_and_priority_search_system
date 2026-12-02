@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+
+{% block title %}Complaint #{{ complaint.complaint_id }} - Admin Management{% endblock %}
+
+{% block content %}
+<div class="py-3">
+    <!-- Breadcrumb / Back Link -->
+    <div class="mb-3">
+        <a href="{{ url_for('admin.complaint_list') }}" class="text-decoration-none text-muted small">
+            <i class="bi bi-arrow-left me-1"></i> Back to Complaints Management Queue
+        </a>
+    </div>
+
+    <!-- Title Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-start mb-4 gap-2">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="badge bg-primary fs-6">Complaint #{{ complaint.complaint_id }}</span>
+                <span class="badge bg-light text-dark border">{{ complaint.category.category_name }}</span>
+                <span class="badge bg-light text-muted border">{{ complaint.category.department.department_name }}</span>
+            </div>
+            <h2 class="fw-bold text-dark mb-1">{{ complaint.title }}</h2>
+            <div class="text-muted small">
+                <i class="bi bi-clock me-1"></i> Submitted on {{ complaint.created_at.strftime('%A, %d %B %Y at %I:%M %p') }}
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('admin.complaint_list') }}" class="btn btn-outline-secondary px-3 shadow-sm">
+                <i class="bi bi-arrow-left me-1"></i> Back to Queue
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left Column: Core Complaint Details & Intelligence -->
+        <div class="col-lg-8">
+            <!-- Issue Description -->
+            <div class="card shadow-sm border-0 p-4 bg-white mb-4">
+                <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">
+                    <i class="bi bi-file-text text-primary me-2"></i>Issue Description
+                </h5>
+                <p class="text-secondary" style="white-space: pre-line; line-height: 1.7;">{{ complaint.description }}</p>
+            </div>
+
+            <!-- Location & Impact Scope -->
+            <div class="card shadow-sm border-0 p-4 bg-white mb-4">
+                <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">
+                    <i class="bi bi-geo-alt text-primary me-2"></i>Location &amp; Incident Scope
+                </h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="text-muted small mb-1 fw-semibold">Specific Location</label>
+                        <p class="fw-semibold text-dark mb-0">{{ complaint.location }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="text-muted small mb-1 fw-semibold">Severity Rating</label>
+                        <p class="mb-0">
+                            {% if complaint.severity == 5 %}
+                                <span class="badge bg-danger">5 - Critical</span>
+                            {% elif complaint.severity == 4 %}
+                                <span class="badge bg-warning text-dark">4 - High</span>
+                            {% elif complaint.severity == 3 %}
+                                <span class="badge bg-info text-dark">3 - Medium</span>
+                            {% elif complaint.severity == 2 %}
+                                <span class="badge bg-secondary">2 - Minor</span>
+                            {% else %}
+                                <span class="badge bg-light text-dark border">1 - Low</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="text-muted small mb-1 fw-semibold">Estimated Affected Users</label>
+                        <p class="fw-semibold text-dark mb-0">{{ complaint.affected_users }} individual(s)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Author / Submitter Details -->
+            <div class="card shadow-sm border-0 p-4 bg-white mb-4">
+                <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">
+                    <i class="bi bi-person-badge text-primary me-2"></i>Submitter / Author Information
+                </h5>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="text-muted small mb-1 fw-semibold">Full Name</label>
+                        <p class="fw-semibold text-dark mb-0">{{ complaint.author.full_name }}</p>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="text-muted small mb-1 fw-semibold">Institutional Email</label>
+                        <p class="fw-semibold text-dark mb-0">{{ complaint.author.email }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="text-muted small mb-1 fw-semibold">User Role</label>
+                        <p class="mb-0">
+                            <span class="badge bg-light text-dark border text-uppercase">{{ complaint.author.role }}</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Intelligence & Algorithmic Factors (Read-only from Member 2 engines) -->
+            <div class="card shadow-sm border-0 p-4 bg-white mb-4">
+                <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">
+                    <i class="bi bi-cpu text-primary me-2"></i>System Intelligence &amp; Algorithmic Priority Metrics
+                </h5>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="text-muted small mb-1 fw-semibold">Assigned Priority Level</label>
+                        <p class="mb-0">
+                            {% if complaint.priority_level == 'Critical' %}
+                                <span class="badge badge-critical px-3 py-2 fs-6">Critical</span>
+                            {% elif complaint.priority_level == 'High' %}
+                                <span class="badge badge-high px-3 py-2 fs-6">High</span>
+                            {% elif complaint.priority_level == 'Medium' %}
+                                <span class="badge badge-medium px-3 py-2 fs-6">Medium</span>
+                            {% else %}
+                                <span class="badge badge-low px-3 py-2 fs-6">Low</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="text-muted small mb-1 fw-semibold">Computed Priority Score</label>
+                        <p class="fw-bold fs-5 text-dark mb-0">
+                            {{ "%.2f"|format(complaint.priority_score) if complaint.priority_score is not none else 'N/A' }} / 100.00
+                        </p>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="text-muted small mb-1 fw-semibold">Cosine Similarity Score</label>
+                        <p class="fw-bold fs-5 text-dark mb-0">
+                            {{ "%.4f"|format(complaint.similarity_score) if complaint.similarity_score is not none else '0.0000' }}
+                        </p>
+                    </div>
+                    <div class="col-12 mt-2">
+                        <div class="p-3 bg-light rounded small text-muted border">
+                            <i class="bi bi-info-circle me-1 text-primary"></i>
+                            <strong>Priority Model:</strong> Factors weighted as <code>count: 0.35</code>, <code>severity: 0.30</code>, <code>affected: 0.20</code>, and <code>recency: 0.15</code>.
+                            Cluster Issue Group: <strong>{{ complaint.issue_group.group_title if complaint.issue_group else 'Single Independent Report' }}</strong>
+                            {% if complaint.issue_group %}(Cluster Size: {{ complaint.issue_group.complaint_count }} reports){% endif %}.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Complete Audit History Timeline -->
+            <div class="card shadow-sm border-0 p-4 bg-white">
+                <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">
+                    <i class="bi bi-clock-history text-primary me-2"></i>Status Progression &amp; Audit Trail
+                </h5>
+                {% if history %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead class="table-light text-muted text-uppercase">
+                            <tr>
+                                <th>Timestamp (UTC)</th>
+                                <th>Actor</th>
+                                <th>Type</th>
+                                <th>Transition</th>
+                                <th>Remarks / Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for h in history %}
+                            <tr>
+                                <td class="text-nowrap text-muted">{{ h.changed_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>
+                                    {% if h.actor %}
+                                        <span class="fw-semibold text-dark">{{ h.actor.full_name }}</span>
+                                        <span class="badge bg-light text-muted border ms-1">{{ h.actor.role }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">System Pipeline</span>
+                                    {% endif %}
+                                </td>
+                                <td><code>{{ h.status_type }}</code></td>
+                                <td>
+                                    <span class="badge bg-secondary">{{ h.old_value }}</span>
+                                    <i class="bi bi-arrow-right mx-1 text-muted"></i>
+                                    <span class="badge bg-primary">{{ h.new_value }}</span>
+                                </td>
+                                <td class="text-secondary" style="max-width: 250px;">{{ h.remarks }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-3 text-muted small">
+                    <i class="bi bi-hourglass-split me-1"></i> No status transitions recorded yet.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Right Column: Status Update Action Panel -->
+        <div class="col-lg-4">
+            <!-- Status Update Action Card -->
+            <div class="card shadow-sm border-0 p-4 bg-white mb-4 border-top border-4 border-primary">
+                <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">
+                    <i class="bi bi-check2-circle text-primary me-2"></i>Update Resolution Status
+                </h5>
+
+                <div class="mb-3">
+                    <label class="text-muted small mb-1 d-block fw-semibold">Current Resolution Status</label>
+                    {% if complaint.resolution_status == 'Open' %}
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 fs-6">
+                            <i class="bi bi-exclamation-circle me-1"></i> Open
+                        </span>
+                    {% elif complaint.resolution_status == 'Assigned' %}
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 fs-6">
+                            <i class="bi bi-person-check me-1"></i> Assigned
+                        </span>
+                    {% elif complaint.resolution_status == 'In Progress' %}
+                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-2 fs-6">
+                            <i class="bi bi-tools me-1"></i> In Progress
+                        </span>
+                    {% elif complaint.resolution_status == 'Resolved' %}
+                        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 fs-6">
+                            <i class="bi bi-check-circle me-1"></i> Resolved
+                        </span>
+                    {% elif complaint.resolution_status == 'Closed' %}
+                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-3 py-2 fs-6">
+                            <i class="bi bi-archive me-1"></i> Closed
+                        </span>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="text-muted small mb-1 d-block fw-semibold">Current Queue Lifecycle</label>
+                    <span class="badge bg-light text-dark border px-3 py-2">
+                        <i class="bi bi-cpu me-1"></i> {{ complaint.queue_status }}
+                    </span>
+                </div>
+
+                <form method="POST" action="{{ url_for('admin.update_status', complaint_id=complaint.complaint_id) }}" class="mt-3">
+                    <div class="mb-3">
+                        <label for="resolution_status" class="form-label small fw-semibold text-dark">
+                            Select New Status <span class="text-danger">*</span>
+                        </label>
+                        <select name="resolution_status" id="resolution_status" class="form-select" required>
+                            {% for st in allowed_statuses %}
+                                <option value="{{ st }}" {% if complaint.resolution_status == st %}selected{% endif %}>
+                                    {{ st }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="remarks" class="form-label small fw-semibold text-dark">
+                            Action Remarks / Notes <span class="text-danger">*</span>
+                        </label>
+                        <textarea name="remarks" id="remarks" rows="4" class="form-control" placeholder="Provide justification or operational details for this status change (min 5 characters)..." required minlength="5"></textarea>
+                        <div class="form-text small">Required for audit compliance. Stored permanently in ComplaintHistory.</div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary shadow-sm">
+                            <i class="bi bi-save me-1"></i> Record Status Update
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Quick Navigation & Scope Information -->
+            <div class="card shadow-sm border-0 p-4 bg-light">
+                <h6 class="text-uppercase text-muted fw-bold small mb-3 border-bottom pb-2">
+                    <i class="bi bi-shield-lock text-primary me-2"></i>Department Scope
+                </h6>
+                <div class="mb-2">
+                    <label class="text-muted small d-block">Department</label>
+                    <span class="fw-semibold text-dark">{{ complaint.category.department.department_name }}</span>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted small d-block">Complaint Category</label>
+                    <span class="fw-semibold text-dark">{{ complaint.category.category_name }}</span>
+                </div>
+                <div class="d-grid gap-2 mt-3">
+                    <a href="{{ url_for('admin.complaint_list') }}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-card-list me-1"></i> Return to Complaints List
+                    </a>
+                    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-house me-1"></i> Return to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
