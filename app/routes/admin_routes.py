@@ -11,6 +11,7 @@ from flask import Blueprint, render_template, request, flash, redirect, url_for,
 from flask_login import login_required, current_user
 from sqlalchemy import or_, func
 from app.models import db, Complaint, Category, Department, User, IssueGroup, ComplaintHistory, SimilarityRecord
+from app.services.complaint_ranking import ComplaintRanking
 
 admin_bp = Blueprint('admin', __name__)
 
@@ -223,10 +224,7 @@ def complaint_list():
     elif sort_by == 'date_asc':
         query = query.order_by(Complaint.created_at.asc())
     elif sort_by == 'severity_desc':
-        query = query.order_by(
-            Complaint.severity.desc(),
-            Complaint.priority_score.desc(),
-        )
+        query = ComplaintRanking.apply_default_ranking(query)
     else:  # default: priority_desc
         query = query.order_by(
             Complaint.priority_score.desc(),
